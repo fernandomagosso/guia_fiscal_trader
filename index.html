@@ -63,70 +63,116 @@
     </header>
 
     <main class="container mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
+        <!-- Main content container -->
+        <div id="main-content">
+            <section id="intro" class="mb-12">
+                <h2 class="text-2xl font-bold text-stone-800 mb-3">O Ponto de Virada: De Trader a Prestador de Serviços</h2>
+                <p class="text-lg text-stone-700 leading-relaxed">
+                    Ao ser aprovado em uma mesa proprietária como a MIDE, sua relação com o mercado muda. O lucro que você recebe não é mais um "ganho de capital" pessoal, mas sim a **remuneração por um serviço** de gestão de capital. Isso exige a emissão de uma Nota Fiscal de Serviço (NFS-e). A grande questão é: qual o melhor caminho para fazer isso? Como Pessoa Física (PF) ou abrindo uma empresa (Pessoa Jurídica - PJ)? Vamos explorar.
+                </p>
+            </section>
 
-        <section id="intro" class="mb-12">
-            <h2 class="text-2xl font-bold text-stone-800 mb-3">O Ponto de Virada: De Trader a Prestador de Serviços</h2>
-            <p class="text-lg text-stone-700 leading-relaxed">
-                Ao ser aprovado em uma mesa proprietária como a MIDE, sua relação com o mercado muda. O lucro que você recebe não é mais um "ganho de capital" pessoal, mas sim a **remuneração por um serviço** de gestão de capital. Isso exige a emissão de uma Nota Fiscal de Serviço (NFS-e). A grande questão é: qual o melhor caminho para fazer isso? Como Pessoa Física (PF) ou abrindo uma empresa (Pessoa Jurídica - PJ)? Vamos explorar.
-            </p>
-        </section>
+            <section id="comparison" class="mb-12 bg-white p-6 rounded-lg shadow-md">
+                <h2 class="text-2xl font-bold text-stone-800 mb-4 text-center">Pessoa Física (PF) vs. Pessoa Jurídica (PJ)</h2>
+                <p class="text-center text-stone-600 mb-6">Clique para comparar os pontos-chave de cada modalidade.</p>
+                <div class="flex justify-center mb-6 rounded-lg p-1 bg-stone-200 max-w-sm mx-auto">
+                    <button id="pf-tab" class="w-1/2 py-2 px-4 text-center font-semibold rounded-md transition-colors duration-300 tab-active">Pessoa Física</button>
+                    <button id="pj-tab" class="w-1/2 py-2 px-4 text-center font-semibold rounded-md transition-colors duration-300 tab-inactive">Pessoa Jurídica</button>
+                </div>
 
-        <section id="comparison" class="mb-12 bg-white p-6 rounded-lg shadow-md">
-            <h2 class="text-2xl font-bold text-stone-800 mb-4 text-center">Pessoa Física (PF) vs. Pessoa Jurídica (PJ)</h2>
-            <p class="text-center text-stone-600 mb-6">Clique para comparar os pontos-chave de cada modalidade.</p>
-            <div class="flex justify-center mb-6 rounded-lg p-1 bg-stone-200 max-w-sm mx-auto">
-                <button id="pf-tab" class="w-1/2 py-2 px-4 text-center font-semibold rounded-md transition-colors duration-300 tab-active">Pessoa Física</button>
-                <button id="pj-tab" class="w-1/2 py-2 px-4 text-center font-semibold rounded-md transition-colors duration-300 tab-inactive">Pessoa Jurídica</button>
+                <div id="comparison-content" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                </div>
+            </section>
+
+            <section id="simulator" class="mb-12">
+                <h2 class="text-2xl font-bold text-stone-800 mb-3 text-center">Simulador de Ganhos Líquidos</h2>
+                <p class="text-center text-stone-600 mb-6">Arraste o controle para ver a diferença no seu bolso.</p>
+                
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <div class="mb-4">
+                        <label for="faturamento-slider" class="block font-medium text-stone-700 mb-2">Faturamento Mensal Bruto: <span id="faturamento-valor" class="font-bold text-indigo-600">R$ 15.000</span></label>
+                        <input id="faturamento-slider" type="range" min="1000" max="50000" value="15000" step="500" class="w-full h-2 bg-stone-200 rounded-lg appearance-none cursor-pointer accent-indigo-600">
+                    </div>
+
+                    <div class="chart-container">
+                        <canvas id="incomeChart"></canvas>
+                    </div>
+
+                    <div id="simulation-results" class="mt-6 text-center">
+                    </div>
+                </div>
+            </section>
+
+            <section id="company-types" class="mb-12">
+                <h2 class="text-2xl font-bold text-stone-800 mb-3 text-center">Guia de Tipos de Empresa para Traders</h2>
+                <p class="text-center text-stone-600 mb-6">A escolha do tipo de empresa é o primeiro passo. Entenda as principais diferenças.</p>
+                
+                <div class="bg-white p-6 rounded-lg shadow-md overflow-x-auto">
+                    <table class="w-full text-left table-fixed">
+                        <thead>
+                            <tr class="bg-stone-100 text-stone-600">
+                                <th class="p-3 w-1/4 font-semibold">Tipo de Empresa</th>
+                                <th class="p-3 w-1/4 font-semibold hidden md:table-cell">Vantagens</th>
+                                <th class="p-3 w-1/4 font-semibold hidden md:table-cell">Desvantagens</th>
+                                <th class="p-3 w-1/4 font-semibold">Recomendação</th>
+                            </tr>
+                        </thead>
+                        <tbody id="company-table-body">
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="pj-path">
+                <h2 class="text-2xl font-bold text-stone-800 mb-3 text-center">O Caminho Recomendado: Abrindo sua Empresa (PJ)</h2>
+                <p class="text-center text-stone-600 mb-8 max-w-3xl mx-auto">A rota PJ é a mais vantajosa a longo prazo. Veja o passo a passo simplificado para se formalizar em São Paulo.</p>
+
+                <div class="space-y-4 max-w-3xl mx-auto">
+                </div>
+            </section>
+        </div>
+
+        <!-- New section for SLU guide -->
+        <section id="slu-guide" class="hidden">
+            <div class="flex items-center mb-6">
+                <button id="back-button" class="bg-stone-200 hover:bg-stone-300 text-stone-800 font-bold py-2 px-4 rounded-full transition-colors duration-300">&larr; Voltar</button>
             </div>
-
-            <div id="comparison-content" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-            </div>
-        </section>
-
-        <section id="simulator" class="mb-12">
-            <h2 class="text-2xl font-bold text-stone-800 mb-3 text-center">Simulador de Ganhos Líquidos</h2>
-            <p class="text-center text-stone-600 mb-6">Arraste o controle para ver a diferença no seu bolso.</p>
             
-            <div class="bg-white p-6 rounded-lg shadow-md">
-                <div class="mb-4">
-                    <label for="faturamento-slider" class="block font-medium text-stone-700 mb-2">Faturamento Mensal Bruto: <span id="faturamento-valor" class="font-bold text-indigo-600">R$ 15.000</span></label>
-                    <input id="faturamento-slider" type="range" min="1000" max="50000" value="15000" step="500" class="w-full h-2 bg-stone-200 rounded-lg appearance-none cursor-pointer accent-indigo-600">
+            <div class="bg-white p-8 rounded-lg shadow-md">
+                <h2 class="text-2xl font-bold text-stone-800 mb-4">Como Abrir sua Sociedade Limitada Unipessoal (SLU)</h2>
+                <p class="text-lg text-stone-700 mb-6">A SLU é a melhor opção para proteger seu patrimônio e formalizar sua atividade. Siga estes passos:</p>
+
+                <div class="space-y-8">
+                    <!-- Step 1 -->
+                    <div class="border-l-4 border-indigo-500 pl-4">
+                        <h3 class="text-xl font-semibold text-indigo-700 mb-2">1. Contratar um Contador Especializado</h3>
+                        <p class="text-stone-600">Um contador é essencial para todo o processo, da escolha do CNAE à emissão de notas fiscais. Procure um profissional com experiência em serviços financeiros.</p>
+                    </div>
+
+                    <!-- Step 2 -->
+                    <div class="border-l-4 border-indigo-500 pl-4">
+                        <h3 class="text-xl font-semibold text-indigo-700 mb-2">2. Definição do Nome e Endereço</h3>
+                        <p class="text-stone-600">Escolha o nome da sua empresa (Razão Social e nome fantasia, se quiser) e o endereço. O contador fará a consulta de viabilidade para verificar a disponibilidade e se a atividade é permitida no local. O endereço pode ser residencial ou virtual, se permitido pela prefeitura.</p>
+                    </div>
+
+                    <!-- Step 3 -->
+                    <div class="border-l-4 border-indigo-500 pl-4">
+                        <h3 class="text-xl font-semibold text-indigo-700 mb-2">3. Registro do Contrato Social na JUCESP</h3>
+                        <p class="text-stone-600">O contador irá elaborar o Contrato Social e protocolar na Junta Comercial do Estado de São Paulo (<a href="https://www.institucional.jucesp.sp.gov.br/" target="_blank" class="text-indigo-600 hover:underline">JUCESP</a>). Este documento formaliza a criação da sua empresa.</p>
+                    </div>
+
+                    <!-- Step 4 -->
+                    <div class="border-l-4 border-indigo-500 pl-4">
+                        <h3 class="text-xl font-semibold text-indigo-700 mb-2">4. Obtenção de CNPJ e Inscrição Municipal</h3>
+                        <p class="text-stone-600">Após o registro na JUCESP, a Receita Federal emitirá o seu Cadastro Nacional da Pessoa Jurídica (<a href="https://www.gov.br/receitafederal/pt-br/assuntos/orientacao-tributaria/cadastros/cnpj" target="_blank" class="text-indigo-600 hover:underline">CNPJ</a>). Ao mesmo tempo, a Prefeitura de São Paulo fará a sua Inscrição Municipal (CCM).</p>
+                    </div>
+
+                    <!-- Step 5 -->
+                    <div class="border-l-4 border-indigo-500 pl-4">
+                        <h3 class="text-xl font-semibold text-indigo-700 mb-2">5. Aquisição do Certificado Digital</h3>
+                        <p class="text-stone-600">O <a href="https://www.certificadodigital.com.br/o-que-e-certificado-digital/e-cnpj/" target="_blank" class="text-indigo-600 hover:underline">Certificado Digital e-CNPJ</a> é uma assinatura eletrônica obrigatória para emissão de notas fiscais e outras obrigações fiscais da sua empresa.</p>
+                    </div>
                 </div>
-
-                <div class="chart-container">
-                    <canvas id="incomeChart"></canvas>
-                </div>
-
-                <div id="simulation-results" class="mt-6 text-center">
-                </div>
-            </div>
-        </section>
-
-        <section id="company-types" class="mb-12">
-            <h2 class="text-2xl font-bold text-stone-800 mb-3 text-center">Guia de Tipos de Empresa para Traders</h2>
-            <p class="text-center text-stone-600 mb-6">A escolha do tipo de empresa é o primeiro passo. Entenda as principais diferenças.</p>
-            
-            <div class="bg-white p-6 rounded-lg shadow-md overflow-x-auto">
-                <table class="w-full text-left table-fixed">
-                    <thead>
-                        <tr class="bg-stone-100 text-stone-600">
-                            <th class="p-3 w-1/4 font-semibold">Tipo de Empresa</th>
-                            <th class="p-3 w-1/4 font-semibold hidden md:table-cell">Vantagens</th>
-                            <th class="p-3 w-1/4 font-semibold hidden md:table-cell">Desvantagens</th>
-                            <th class="p-3 w-1/4 font-semibold">Recomendação</th>
-                        </tr>
-                    </thead>
-                    <tbody id="company-table-body">
-                    </tbody>
-                </table>
-            </div>
-        </section>
-
-        <section id="pj-path">
-            <h2 class="text-2xl font-bold text-stone-800 mb-3 text-center">O Caminho Recomendado: Abrindo sua Empresa (PJ)</h2>
-            <p class="text-center text-stone-600 mb-8 max-w-3xl mx-auto">A rota PJ é a mais vantajosa a longo prazo. Veja o passo a passo simplificado para se formalizar em São Paulo.</p>
-
-            <div class="space-y-4 max-w-3xl mx-auto">
             </div>
         </section>
 
@@ -140,8 +186,23 @@
     </footer>
 
     <script>
-        document.addEventListener('DOMContentLoaded', () => {
+        // Moved showSection to the global scope to be accessible via button clicks
+        function showSection(sectionId) {
+            const mainContent = document.getElementById('main-content');
+            const sluGuide = document.getElementById('slu-guide');
             
+            if (sectionId === 'main-content') {
+                mainContent.classList.remove('hidden');
+                sluGuide.classList.add('hidden');
+            } else if (sectionId === 'slu-guide') {
+                mainContent.classList.add('hidden');
+                sluGuide.classList.remove('hidden');
+                window.scrollTo(0, 0);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const backButton = document.getElementById('back-button');
             const comparisonData = {
                 pf: [
                     { icon: '💸', title: 'Carga Tributária', text: 'Alta e progressiva. Seus ganhos são somados à sua renda e tributados pelo IRPF, podendo chegar a 27,5%.' },
@@ -150,7 +211,7 @@
                     { icon: '💡', title: 'Recomendação', text: 'Apenas como solução temporária para faturamentos muito baixos e no curtíssimo prazo.' }
                 ],
                 pj: [
-                    { icon: '💸', title: 'Carga Tributária', text: 'Menor e mais previsível. No Lucro Presumido, a alíquota total fica em torno de 13,33% a 16,33% sobre o faturamento.' },
+                    { icon: '�', title: 'Carga Tributária', text: 'Menor e mais previsível. No Lucro Presumido, a alíquota total fica em torno de 13,33% a 16,33% sobre o faturamento.' },
                     { icon: '🛡️', title: 'Proteção Patrimonial', text: 'Total. O patrimônio da empresa é separado do seu patrimônio pessoal, oferecendo segurança jurídica.' },
                     { icon: '📄', title: 'Burocracia', text: 'Maior no início (abertura da empresa), mas simplificada no dia a dia com o auxílio de um contador.' },
                     { icon: '💡', title: 'Recomendação', text: 'A melhor solução estratégica para profissionalização, otimização fiscal e crescimento.' }
@@ -329,7 +390,12 @@
             const pjPathData = [
                 {
                     title: "1. Escolha do Tipo de Empresa",
-                    content: "Para quem atua sozinho, as opções mais comuns são o Empresário Individual (EI) ou a Sociedade Limitada Unipessoal (SLU). A **SLU** é a mais recomendada, pois separa o seu patrimônio pessoal do patrimônio da empresa, algo que a EI não faz. Além disso, a SLU não exige capital social mínimo.",
+                    content: `Para quem atua sozinho, as opções mais comuns são o Empresário Individual (EI) ou a Sociedade Limitada Unipessoal (SLU). A **SLU** é a mais recomendada, pois separa o seu patrimônio pessoal do patrimônio da empresa, algo que a EI não faz. Além disso, a SLU não exige capital social mínimo.
+                    <div class="mt-4 text-center">
+                        <button id="open-slu-guide" class="bg-indigo-600 text-white px-4 py-2 rounded-lg font-semibold hover:bg-indigo-700 transition-colors duration-300">
+                            Guia Passo a Passo para Abrir sua SLU
+                        </button>
+                    </div>`,
                     cost: "Varia (consultar contador)",
                     link: "#"
                 },
@@ -401,7 +467,14 @@
                     }
                 });
             });
+
+            const openSluButton = document.getElementById('open-slu-guide');
+            if (openSluButton) {
+                openSluButton.addEventListener('click', () => showSection('slu-guide'));
+            }
+            backButton.addEventListener('click', () => showSection('main-content'));
         });
     </script>
 </body>
 </html>
+�
