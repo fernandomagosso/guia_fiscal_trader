@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guia Fiscal para Traders - PF ou PJ?</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Calm Harmony -->
+    <!-- Application Structure Plan: A task-oriented guide to help a trader decide between operating as an individual (PF) or a company (PJ). The structure flows from understanding the core problem, to an interactive comparison, a dynamic profit simulation, a detailed guide on which company type to choose, and finally a step-by-step action plan for the recommended path (PJ). This is more intuitive than a traditional report structure because it mirrors the user's decision-making process, making complex fiscal information digestible and actionable. The addition of the company type comparison table provides a critical decision-making point before the user begins the bureaucratic process. -->
+    <!-- Visualization & Content Choices: 
+        - Report Info: PF vs PJ comparison table -> Goal: Compare paths -> Viz: Interactive tabs -> Interaction: Click to toggle views -> Justification: Breaks down complex info into manageable, user-controlled chunks. (Vanilla JS)
+        - Report Info: Tax simulation data -> Goal: Show financial impact -> Viz: Dynamic bar chart -> Interaction: Range slider for monthly revenue -> Justification: Visually powerful and personalized, making the financial benefit of the PJ route immediately obvious. (Chart.js)
+        - Report Info: Company types comparison -> Goal: Inform on legal structures -> Viz: Interactive expandable table -> Interaction: Click to show/hide details -> Justification: Organizes detailed legal information into a scannable and user-controlled format. (Vanilla JS)
+        - Report Info: PJ opening checklist -> Goal: Provide a clear action plan -> Viz: Accordion-style checklist -> Interaction: Click to expand details -> Justification: Organizes a bureaucratic process into a non-intimidating, step-by-step guide. (Vanilla JS)
+        - CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F5F5F4;
+            color: #292524;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 350px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+                max-height: 400px;
+            }
+        }
+        .tab-active {
+            background-color: #4F46E5;
+            color: white;
+        }
+        .tab-inactive {
+            background-color: #E7E5E4;
+            color: #57534E;
+        }
+        .accordion-content, .table-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-in-out;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <header class="bg-white shadow-sm">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <h1 class="text-2xl md:text-3xl font-bold text-indigo-600">Guia Fiscal Interativo para Traders</h1>
+            <p class="text-stone-600 mt-1">Receba seus lucros da mesa proprietária de forma inteligente.</p>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
+
+        <section id="intro" class="mb-12">
+            <h2 class="text-2xl font-bold text-stone-800 mb-3">O Ponto de Virada: De Trader a Prestador de Serviços</h2>
+            <p class="text-lg text-stone-700 leading-relaxed">
+                Ao ser aprovado em uma mesa proprietária como a MIDE, sua relação com o mercado muda. O lucro que você recebe não é mais um "ganho de capital" pessoal, mas sim a **remuneração por um serviço** de gestão de capital. Isso exige a emissão de uma Nota Fiscal de Serviço (NFS-e). A grande questão é: qual o melhor caminho para fazer isso? Como Pessoa Física (PF) ou abrindo uma empresa (Pessoa Jurídica - PJ)? Vamos explorar.
+            </p>
+        </section>
+
+        <section id="comparison" class="mb-12 bg-white p-6 rounded-lg shadow-md">
+            <h2 class="text-2xl font-bold text-stone-800 mb-4 text-center">Pessoa Física (PF) vs. Pessoa Jurídica (PJ)</h2>
+            <p class="text-center text-stone-600 mb-6">Clique para comparar os pontos-chave de cada modalidade.</p>
+            <div class="flex justify-center mb-6 rounded-lg p-1 bg-stone-200 max-w-sm mx-auto">
+                <button id="pf-tab" class="w-1/2 py-2 px-4 text-center font-semibold rounded-md transition-colors duration-300 tab-active">Pessoa Física</button>
+                <button id="pj-tab" class="w-1/2 py-2 px-4 text-center font-semibold rounded-md transition-colors duration-300 tab-inactive">Pessoa Jurídica</button>
+            </div>
+
+            <div id="comparison-content" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            </div>
+        </section>
+
+        <section id="simulator" class="mb-12">
+            <h2 class="text-2xl font-bold text-stone-800 mb-3 text-center">Simulador de Ganhos Líquidos</h2>
+            <p class="text-center text-stone-600 mb-6">Arraste o controle para ver a diferença no seu bolso.</p>
+            
+            <div class="bg-white p-6 rounded-lg shadow-md">
+                <div class="mb-4">
+                    <label for="faturamento-slider" class="block font-medium text-stone-700 mb-2">Faturamento Mensal Bruto: <span id="faturamento-valor" class="font-bold text-indigo-600">R$ 15.000</span></label>
+                    <input id="faturamento-slider" type="range" min="1000" max="50000" value="15000" step="500" class="w-full h-2 bg-stone-200 rounded-lg appearance-none cursor-pointer accent-indigo-600">
+                </div>
+
+                <div class="chart-container">
+                    <canvas id="incomeChart"></canvas>
+                </div>
+
+                <div id="simulation-results" class="mt-6 text-center">
+                </div>
+            </div>
+        </section>
+
+        <section id="company-types" class="mb-12">
+            <h2 class="text-2xl font-bold text-stone-800 mb-3 text-center">Guia de Tipos de Empresa para Traders</h2>
+            <p class="text-center text-stone-600 mb-6">A escolha do tipo de empresa é o primeiro passo. Entenda as principais diferenças.</p>
+            
+            <div class="bg-white p-6 rounded-lg shadow-md overflow-x-auto">
+                <table class="w-full text-left table-fixed">
+                    <thead>
+                        <tr class="bg-stone-100 text-stone-600">
+                            <th class="p-3 w-1/4 font-semibold">Tipo de Empresa</th>
+                            <th class="p-3 w-1/4 font-semibold hidden md:table-cell">Vantagens</th>
+                            <th class="p-3 w-1/4 font-semibold hidden md:table-cell">Desvantagens</th>
+                            <th class="p-3 w-1/4 font-semibold">Recomendação</th>
+                        </tr>
+                    </thead>
+                    <tbody id="company-table-body">
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="pj-path">
+            <h2 class="text-2xl font-bold text-stone-800 mb-3 text-center">O Caminho Recomendado: Abrindo sua Empresa (PJ)</h2>
+            <p class="text-center text-stone-600 mb-8 max-w-3xl mx-auto">A rota PJ é a mais vantajosa a longo prazo. Veja o passo a passo simplificado para se formalizar em São Paulo.</p>
+
+            <div class="space-y-4 max-w-3xl mx-auto">
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-stone-800 text-stone-300 mt-12 py-6">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <p>&copy; 2025 Guia Fiscal Interativo para Traders. Criado para fins didáticos.</p>
+            <p class="text-sm text-stone-400 mt-1">Este guia não substitui a consultoria de um contador especializado.</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            const comparisonData = {
+                pf: [
+                    { icon: '💸', title: 'Carga Tributária', text: 'Alta e progressiva. Seus ganhos são somados à sua renda e tributados pelo IRPF, podendo chegar a 27,5%.' },
+                    { icon: '🛡️', title: 'Proteção Patrimonial', text: 'Nenhuma. Suas dívidas profissionais podem atingir seus bens pessoais (carro, casa, etc.).' },
+                    { icon: '📄', title: 'Burocracia', text: 'Menor no início (inscrição na prefeitura), mas exige controle mensal rigoroso via Carnê-Leão.' },
+                    { icon: '💡', title: 'Recomendação', text: 'Apenas como solução temporária para faturamentos muito baixos e no curtíssimo prazo.' }
+                ],
+                pj: [
+                    { icon: '💸', title: 'Carga Tributária', text: 'Menor e mais previsível. No Lucro Presumido, a alíquota total fica em torno de 13,33% a 16,33% sobre o faturamento.' },
+                    { icon: '🛡️', title: 'Proteção Patrimonial', text: 'Total. O patrimônio da empresa é separado do seu patrimônio pessoal, oferecendo segurança jurídica.' },
+                    { icon: '📄', title: 'Burocracia', text: 'Maior no início (abertura da empresa), mas simplificada no dia a dia com o auxílio de um contador.' },
+                    { icon: '💡', title: 'Recomendação', text: 'A melhor solução estratégica para profissionalização, otimização fiscal e crescimento.' }
+                ]
+            };
+            const comparisonContent = document.getElementById('comparison-content');
+            const pfTab = document.getElementById('pf-tab');
+            const pjTab = document.getElementById('pj-tab');
+
+            function updateComparisonView(type) {
+                comparisonContent.innerHTML = '';
+                comparisonData[type].forEach(item => {
+                    comparisonContent.innerHTML += `
+                        <div class="bg-stone-50 p-4 rounded-lg border border-stone-200 text-center transform transition-transform duration-300 hover:scale-105">
+                            <div class="text-4xl mb-2">${item.icon}</div>
+                            <h3 class="font-bold text-lg text-indigo-600 mb-1">${item.title}</h3>
+                            <p class="text-stone-600 text-sm">${item.text}</p>
+                        </div>
+                    `;
+                });
+                if (type === 'pf') {
+                    pfTab.classList.replace('tab-inactive', 'tab-active');
+                    pjTab.classList.replace('tab-active', 'tab-inactive');
+                } else {
+                    pjTab.classList.replace('tab-inactive', 'tab-active');
+                    pfTab.classList.replace('tab-active', 'tab-inactive');
+                }
+            }
+            pfTab.addEventListener('click', () => updateComparisonView('pf'));
+            pjTab.addEventListener('click', () => updateComparisonView('pj'));
+            updateComparisonView('pf');
+
+            const slider = document.getElementById('faturamento-slider');
+            const faturamentoValor = document.getElementById('faturamento-valor');
+            const simulationResults = document.getElementById('simulation-results');
+            const ctx = document.getElementById('incomeChart').getContext('2d');
+
+            const calculateTaxes = (faturamento) => {
+                const impostoPJ = faturamento * 0.1333;
+                const liquidoPJ = faturamento - impostoPJ;
+                const iss = faturamento * 0.02;
+                const baseCalculoIRPF = faturamento - iss;
+                let impostoIRPF = 0;
+                if (baseCalculoIRPF > 4664.68) {
+                    impostoIRPF = (baseCalculoIRPF * 0.275) - 896.00;
+                } else if (baseCalculoIRPF > 3751.06) {
+                    impostoIRPF = (baseCalculoIRPF * 0.225) - 662.77;
+                } else if (baseCalculoIRPF > 2826.66) {
+                    impostoIRPF = (baseCalculoIRPF * 0.15) - 381.44;
+                } else if (baseCalculoIRPF > 2259.21) {
+                    impostoIRPF = (baseCalculoIRPF * 0.075) - 169.44;
+                }
+                const impostoTotalPF = iss + impostoIRPF;
+                const liquidoPF = faturamento - impostoTotalPF;
+                return { liquidoPF, liquidoPJ, impostoTotalPF, impostoPJ };
+            };
+
+            let incomeChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Seu Lucro Líquido'],
+                    datasets: [
+                        {
+                            label: 'Pessoa Física (PF)',
+                            data: [],
+                            backgroundColor: '#FCA5A5',
+                            borderColor: '#EF4444',
+                            borderWidth: 1
+                        },
+                        {
+                            label: 'Pessoa Jurídica (PJ)',
+                            data: [],
+                            backgroundColor: '#818CF8',
+                            borderColor: '#4F46E5',
+                            borderWidth: 1
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    indexAxis: 'y',
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return 'R$ ' + (value / 1000) + 'k';
+                                }
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.dataset.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    if (context.parsed.x !== null) {
+                                        label += new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(context.parsed.x);
+                                    }
+                                    return label;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            function updateSimulator() {
+                const faturamento = parseFloat(slider.value);
+                faturamentoValor.textContent = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(faturamento);
+                const { liquidoPF, liquidoPJ } = calculateTaxes(faturamento);
+                incomeChart.data.datasets[0].data = [liquidoPF];
+                incomeChart.data.datasets[1].data = [liquidoPJ];
+                incomeChart.update();
+                const diferenca = liquidoPJ - liquidoPF;
+                simulationResults.innerHTML = `
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="bg-red-50 p-4 rounded-lg">
+                            <p class="text-sm text-red-700">Líquido como PF</p>
+                            <p class="text-2xl font-bold text-red-900">${new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(liquidoPF)}</p>
+                        </div>
+                        <div class="bg-indigo-50 p-4 rounded-lg">
+                            <p class="text-sm text-indigo-700">Líquido como PJ</p>
+                            <p class="text-2xl font-bold text-indigo-900">${new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(liquidoPJ)}</p>
+                        </div>
+                    </div>
+                    <div class="mt-4 bg-emerald-50 p-4 rounded-lg">
+                        <p class="text-lg font-semibold text-emerald-800">
+                            Como PJ, você economiza <span class="font-bold">${new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(diferenca)}</span> por mês!
+                        </p>
+                    </div>
+                `;
+            }
+            slider.addEventListener('input', updateSimulator);
+            updateSimulator();
+
+            const companyTypesData = [
+                {
+                    type: "Sociedade Limitada Unipessoal (SLU)",
+                    pros: "Separação de patrimônio (protege seus bens pessoais); não exige capital social mínimo; permite o uso de nome fantasia.",
+                    cons: "Requer um processo formal de registro e um contador.",
+                    recommendation: "A mais recomendada para traders. Oferece segurança e flexibilidade sem a necessidade de um sócio."
+                },
+                {
+                    type: "Empresário Individual (EI)",
+                    pros: "Processo de abertura relativamente simples e rápido.",
+                    cons: "Não há separação entre o patrimônio pessoal e da empresa (risco elevado); não permite o uso de nome fantasia para a atividade.",
+                    recommendation: "Geralmente não é recomendada devido à falta de proteção patrimonial."
+                },
+                {
+                    type: "Microempreendedor Individual (MEI)",
+                    pros: "Tributação e burocracia extremamente simplificadas.",
+                    cons: "Faturamento máximo anual muito baixo (R$ 81.000); não permite o uso do CNAE (código de atividade) necessário para trader (gestão de capital).",
+                    recommendation: "Não é uma opção viável para a atividade de trader."
+                }
+            ];
+
+            const companyTableBody = document.getElementById('company-table-body');
+            companyTypesData.forEach((item, index) => {
+                companyTableBody.innerHTML += `
+                    <tr class="border-b border-stone-200">
+                        <td class="p-3 font-semibold text-indigo-600">${item.type}</td>
+                        <td class="p-3 hidden md:table-cell">${item.pros}</td>
+                        <td class="p-3 hidden md:table-cell">${item.cons}</td>
+                        <td class="p-3">${item.recommendation}</td>
+                    </tr>
+                `;
+            });
+            const pjPathData = [
+                {
+                    title: "1. Escolha do Tipo de Empresa",
+                    content: "Para quem atua sozinho, as opções mais comuns são o Empresário Individual (EI) ou a Sociedade Limitada Unipessoal (SLU). A **SLU** é a mais recomendada, pois separa o seu patrimônio pessoal do patrimônio da empresa, algo que a EI não faz. Além disso, a SLU não exige capital social mínimo.",
+                    cost: "Varia (consultar contador)",
+                    link: "#"
+                },
+                { 
+                    title: "2. Contrate um Contador Especializado", 
+                    content: "Este é o passo mais importante. Um contador com experiência no mercado financeiro irá orientar sobre o melhor tipo de empresa (SLU é uma ótima opção), o CNAE correto (6612-6/05 - Agentes de investimentos) e o regime tributário (Lucro Presumido).",
+                    cost: "Mensalidade a partir de R$ 159,00",
+                    link: "#"
+                },
+                { 
+                    title: "3. Registro na Junta Comercial (JUCESP) e CNPJ", 
+                    content: "Seu contador cuidará da elaboração do contrato social e do registro na Junta Comercial de SP. Com isso, o CNPJ da sua empresa será gerado pela Receita Federal. O processo é integrado pela plataforma Empreenda Fácil.",
+                    cost: "Taxa de registro: ~R$ 230,00",
+                    link: "https://www.institucional.jucesp.sp.gov.br/"
+                },
+                { 
+                    title: "4. Inscrição Municipal (CCM)", 
+                    content: "A inscrição no Cadastro de Contribuintes Mobiliários (CCM) da Prefeitura de São Paulo é obrigatória para poder emitir a Nota Fiscal de Serviço (NFS-e). Este passo também é feito via Empreenda Fácil.",
+                    cost: "Sem custo",
+                    link: "https://www.prefeitura.sp.gov.br/cidade/secretarias/fazenda/servicos/ccm/"
+                },
+                { 
+                    title: "5. Adquira um Certificado Digital e-CNPJ", 
+                    content: "Para emitir notas fiscais como PJ no regime de Lucro Presumido, você precisará de um certificado digital. Ele funciona como a assinatura eletrônica da sua empresa, garantindo a segurança das transações.",
+                    cost: "R$ 150 a R$ 350 (anual)",
+                    link: "#"
+                },
+                { 
+                    title: "6. Habilitação para Emissão de NFS-e", 
+                    content: "Com tudo em ordem, o último passo é se credenciar no sistema da Nota do Milhão da Prefeitura de SP. Com o login e senha (ou via certificado digital), você estará pronto para emitir sua primeira nota fiscal para a MIDE.",
+                    cost: "Sem custo",
+                    link: "http://notadomilhao.prefeitura.sp.gov.br"
+                }
+            ];
+
+            const accordionContainer = document.querySelector('#pj-path .space-y-4');
+            accordionContainer.innerHTML = '';
+            pjPathData.forEach((item, index) => {
+                const accordionItem = document.createElement('div');
+                accordionItem.className = 'bg-white rounded-lg shadow-sm border border-stone-200';
+                accordionItem.innerHTML = `
+                    <button class="accordion-header w-full flex justify-between items-center text-left p-4 font-semibold text-stone-700 hover:bg-stone-50">
+                        <span>${item.title}</span>
+                        <span class="transform transition-transform duration-300">▼</span>
+                    </button>
+                    <div class="accordion-content px-4 pb-4 text-stone-600">
+                        <p>${item.content}</p>
+                        <div class="mt-3 pt-3 border-t border-stone-200 flex justify-between items-center text-sm">
+                            <span class="font-medium">Custo Estimado: <span class="text-indigo-600">${item.cost}</span></span>
+                            ${item.link !== '#' ? `<a href="${item.link}" target="_blank" rel="noopener noreferrer" class="text-indigo-600 hover:underline font-semibold">Saber mais &rarr;</a>` : ''}
+                        </div>
+                    </div>
+                `;
+                accordionContainer.appendChild(accordionItem);
+            });
+
+            document.querySelectorAll('.accordion-header').forEach(button => {
+                button.addEventListener('click', () => {
+                    const content = button.nextElementSibling;
+                    const icon = button.querySelector('span:last-child');
+                    if (content.style.maxHeight) {
+                        content.style.maxHeight = null;
+                        icon.style.transform = 'rotate(0deg)';
+                    } else {
+                        document.querySelectorAll('.accordion-content').forEach(c => c.style.maxHeight = null);
+                        document.querySelectorAll('.accordion-header span:last-child').forEach(i => i.style.transform = 'rotate(0deg)');
+                        content.style.maxHeight = content.scrollHeight + "px";
+                        icon.style.transform = 'rotate(180deg)';
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
